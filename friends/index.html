@@ -54,7 +54,7 @@ body{margin:0;background:#F7F2EA;color:#161616;font-family:'IBM Plex Sans KR',sa
 #cmz-friends .cmz-tip{margin:14px 0 0;text-align:center;font-size:13px;color:var(--sub)}
 @media (max-width:735px){#cmz-friends{padding:20px 0 48px}#cmz-friends .cmz-prof{padding:0 16px 24px;gap:22px}#cmz-friends .cmz-name{font-size:18px}#cmz-friends .cmz-stats{gap:18px;font-size:14px}#cmz-friends .cmz-bio{font-size:14px}#cmz-friends .cmz-grid{gap:2px}#cmz-friends .cmz-cap{padding:28px 8px 8px}#cmz-friends .cmz-cap b{font-size:12px}#cmz-friends .cmz-cap i{display:none}#cmz-friends .cmz-tab{font-size:12px;padding:14px 0}#cmz-friends .cmz-tab small{display:none}}
 
-</style>
+.cmz-snd{position:absolute;top:10px;right:10px;z-index:5;width:32px;height:32px;border:0;border-radius:50%;background:rgba(22,22,22,.5);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;opacity:0;transition:opacity .2s;-webkit-tap-highlight-color:transparent}.cmz-on .cmz-snd{opacity:1}.cmz-snd svg{display:block;pointer-events:none}</style>
 </head>
 <body>
 <header class="top"><a class="brand" href="../"><b>DOWASEO</b><span>도와서</span></a><a class="pill" href="https://coomooz.com" target="_blank" rel="noopener noreferrer">COOMOOZ 보러 가기 <span aria-hidden="true">↗</span></a></header>
@@ -71,7 +71,7 @@ body{margin:0;background:#F7F2EA;color:#161616;font-family:'IBM Plex Sans KR',sa
 <footer class="foot"><span>© 도와서 DOWASEO</span><span>COOMOOZ</span></footer>
 <script>
 (function(){var root=document.getElementById('cmz-friends');if(!root||root.getAttribute('data-ready'))return;root.setAttribute('data-ready','1');
-function cmzPlay(t){var v=t.querySelector('video');if(!v)return;if(!v.getAttribute('src')){v.setAttribute('src',v.getAttribute('data-src'));}v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});t.classList.add('cmz-on');v.onplaying=function(){if(t.classList.contains('cmz-on'))t.classList.add('cmz-playing');};}
+function cmzPlay(t){var v=t.querySelector('video');if(!v)return;if(!v.getAttribute('src')){v.setAttribute('src',v.getAttribute('data-src'));}v.muted=!(window.cmzAudible&&window.cmzAudible());window.cmzCur=v;var p=v.play();if(p&&p.catch)p.catch(function(){if(!v.muted){v.muted=true;v.play().catch(function(){});}if(window.cmzSndUI)window.cmzSndUI();});if(window.cmzSndUI)window.cmzSndUI();t.classList.add('cmz-on');v.onplaying=function(){if(t.classList.contains('cmz-on'))t.classList.add('cmz-playing');};}
 function cmzStop(t){var v=t.querySelector('video');t.classList.remove('cmz-on','cmz-playing');if(v&&v.getAttribute('src')){v.pause();try{v.currentTime=0}catch(e){}}}
 var tiles=[].slice.call(root.querySelectorAll('.cmz-t'));var fine=window.matchMedia&&window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 if(!fine){var h=root.querySelector('.cmz-hint');if(h)h.textContent='화면 가운데에 온 이야기가 먼저 시작돼요.';}
@@ -83,5 +83,18 @@ tabs.forEach(function(b){b.addEventListener('click',function(){sel(b.getAttribut
 function fromHash(){var h=(location.hash||'').replace('#','');if(!h)return;if(/^(decor|tale|read|clip)$/.test(h)){sel(h);return;}var t=root.querySelector('.cmz-t[id="'+h+'"]');if(t){sel('all');tiles.forEach(function(x){x.classList.remove('cmz-hl')});t.classList.add('cmz-hl');setTimeout(function(){t.scrollIntoView({block:'center'});},300);}}
 window.addEventListener('hashchange',fromHash);fromHash();})();
 </script>
+<script>(function(){if(window.cmzSndInit)return;window.cmzSndInit=1;var want=true,act=false;
+function activated(){return act||!!(navigator.userActivation&&navigator.userActivation.hasBeenActive);}
+window.cmzAudible=function(){return want&&activated();};
+var SP='<path d="M11 5 6 9H2v6h4l5 4V5z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>';
+var ON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">'+SP+'<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+var OFF='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">'+SP+'<path d="m22 9-6 6M16 9l6 6"/></svg>';
+window.cmzSndUI=function(){var v=window.cmzCur,a=!!(v&&!v.muted);[].forEach.call(document.querySelectorAll('.cmz-snd'),function(b){b.innerHTML=a?ON:OFF;b.setAttribute('aria-label',a?'소리 끄기':'소리 켜기');});};
+function apply(){var v=window.cmzCur;if(v&&!v.paused)v.muted=!window.cmzAudible();window.cmzSndUI();}
+document.addEventListener('pointerdown',function(e){act=true;if(e.target.closest&&e.target.closest('.cmz-snd'))return;setTimeout(apply,0);},true);
+document.addEventListener('keydown',function(){act=true;setTimeout(apply,0);},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.cmz-snd');if(!b)return;e.preventDefault();e.stopPropagation();act=true;var v=window.cmzCur;var t=b.parentNode;var tv=t&&t.querySelector('video');if(tv&&tv!==v){window.cmzCur=v=tv;}var audible=!!(v&&!v.muted&&!v.paused);want=!audible;if(v){v.muted=!want;if(v.paused&&want&&v.getAttribute('src'))v.play().catch(function(){});}window.cmzSndUI();},true);
+function add(){[].forEach.call(document.querySelectorAll('.cmz-t,.cmz-f'),function(t){if(t.querySelector('.cmz-snd')||!t.querySelector('video'))return;var b=document.createElement('button');b.type='button';b.className='cmz-snd';t.appendChild(b);});window.cmzSndUI();}
+if(document.readyState!=='loading')add();else document.addEventListener('DOMContentLoaded',add);})();</script>
 </body>
 </html>
